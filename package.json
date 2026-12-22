@@ -1,0 +1,26 @@
+{
+  "name": "rose-networks-site",
+  "version": "1.0.0",
+  "description": "Static Rose Networks website",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serverlinkrr-design/rose-networks-site.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/serverlinkrr-design/rose-networks-site/issues"
+  },
+  "homepage": "https://github.com/serverlinkrr-design/rose-networks-site#readme",
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4"
+  },
+  "private": true
+}

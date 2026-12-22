@@ -1,47 +1,92 @@
-# Rose Networks website and private editor
+# Rose Networks
 
-Public site: https://rosenetworks.net
-Private editor after server deployment: https://rosenetworks.net/admin
+Locally owned Northern Nevada hub for junk removal and custom 3D prints in Reno and Carson City. This project is the public site for `rosenetworks.net` and the `/admin` Business Command Center for quotes, jobs, scheduling, crew dispatch, invoices, and site settings.
 
-## Server hosting
+## What is included
 
-The admin editor requires a Node 24+ server. GitHub Pages can serve the static snapshot but cannot authenticate admin users or persist uploads. Deploy this repository as a separate Railway service with `npm start`, a volume mounted at `/data`, `DATA_DIR=/data`, `NODE_ENV=production`, `PORT=3000`, `APP_ORIGIN=https://rosenetworks.net`, and `ADMIN_PASSWORD` set directly in Railway. A missing or shorter-than-16-character password locks admin access; no Demo Admin Mode exists.
+- Public pages: Home, Junk Removal, 3D Prints, Meet the Team, Business Card & QR
+- Quote forms that save to SQLite and return a reference number
+- `/admin` command center with live revenue metrics, a quotes/jobs workspace, printable invoices, CSV export, team roster, and site settings
+- Generated QR code that points to `https://rosenetworks.net`
 
-Keep passwords in the ignored `.env` locally and in Railway Variables for production. Never commit real environment files. `.env.example` contains names and blank values only.
+Phone and email stay blank until they are set in Admin. The public footer shows clean placeholder labels until then.
 
-The public static template and source remain in GitHub. Admin changes are stored in SQLite on the server volume and applied when pages are served. Uploaded team portraits are validated, converted to JPEG, stripped of metadata, and stored on that volume. They are public once uploaded. Server redeploys preserve volume content. Keep independent backups of the volume. Template structural changes can change field IDs, so review persisted edits when substantially changing templates.
+## Local setup
 
-## Local use
-
+```bash
+cp .env.example .env.local
+npm install
+npm run dev
 ```
-npm ci
+
+Open [http://localhost:3000](http://localhost:3000). The command center is at [http://localhost:3000/admin](http://localhost:3000/admin).
+
+If `ADMIN_PASSWORD` is unset, `/admin` shows **Demo Admin Mode — set ADMIN_PASSWORD before going live** and allows one-click access. Set a real password before the site is public. When a password is set, `/admin` requires sign-in and shows **Sign Out**.
+
+## Environment
+
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_PASSWORD` | Protects `/admin`. Leave empty only for local demo mode. |
+| `DATABASE_PATH` | SQLite file path. Default `./data/rosenetworks.sqlite`. |
+| `UPLOAD_DIR` | Folder for STL/3MF/OBJ uploads. Default `./data/uploads`. |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL. Default `https://rosenetworks.net`. |
+| `PORT` | HTTP port. Hosts usually set this automatically. |
+
+## Production build
+
+```bash
+npm install
+npm run build
 npm start
 ```
 
-Create `.env` using `.env.example` as the structure, enter the password yourself, and open http://localhost:4180/admin. Do not publish the local server to the internet. Local and production passwords are configured separately. Share the admin password privately only with Luis and Kalyn. Anyone who knows the shared password has editing access.
+## GitHub
 
-## Editing
-
-Choose a page in Website text, edit its headings and paragraphs, and click Publish changes. Use Team photos to upload a portrait for each person. Photos accept JPEG, PNG or WebP under 8 MB. Text is escaped rather than treated as executable HTML. Each person retains the requested role and Founder reporting structure until an authorized admin edits the text. Sessions last 12 hours. Sign out when finished; password changes invalidate existing sessions.
-
-Quote submissions are delivered by the verified Formspree form configured in `site.config.json`; the public form ID is intentionally public. Private inbox/account settings stay in Formspree. Updating normal site text does not change the quote endpoint.
-
-## Static templates and checks
-
-```
-npm run build
-npm run check
-npm run check:admin
+```bash
+git init
+git add .
+git commit -m "Rose Networks site and command center"
+git branch -M main
+git remote add origin https://github.com/<your-account>/<your-repo>.git
+git push -u origin main
 ```
 
-`build` generates the five page templates, QR files, contact card and GitHub Pages snapshot. `check` verifies links, headings, team hierarchy and the QR target. `check:admin` exercises temporary local data and temporary test-only passwords; it never uses or writes the owner's real password.
+Do not commit `.env`, `.env.local`, or the SQLite database.
 
-## Team photos and business card
+## Deploy on Railway or Render
 
-Default approved photos may be added to `images/team/luis.jpg`, `nicolas.jpg`, `santi.jpg`, and `kalyn.jpg`. The admin uploader overrides these from persistent server storage. Portraits use `object-fit: cover` with face-oriented framing. Initials remain visible until a photo is present.
+1. Push this repository to GitHub.
+2. Create a web service from that repository.
+3. Build command: `npm install && npm run build`
+4. Start command: `npm start`
+5. Attach a persistent volume, for example mounted at `/data`.
+6. Set:
+   - `ADMIN_PASSWORD` to a strong password
+   - `DATABASE_PATH=/data/rosenetworks.sqlite`
+   - `UPLOAD_DIR=/data/uploads`
+   - `NEXT_PUBLIC_SITE_URL=https://rosenetworks.net`
+7. Point `rosenetworks.net` at the service.
 
-The business-card download is a 1600×1000 PNG. QR assets encode exactly https://rosenetworks.net. The image is not a signed Google Wallet pass.
+SQLite and uploaded print files must live on the persistent volume. Without a volume, quotes disappear when the host restarts the container.
 
-## Domain migration
+## Team photos
 
-Squarespace is the registrar; authoritative DNS is Cloudflare. Add the live custom domains to the new Railway website service before changing apex/www DNS. Preserve the separate `studio` CNAME and ownership TXT records. Switch only apex/www from GitHub Pages to the website service after the server, persistent volume and password gate are verified. Keep HTTPS enforced. GitHub Pages may then be unpublished to avoid maintaining two different website versions.
+Team portraits live in `public/images/team/` and are seeded into SQLite with each person’s title, reporting line, and photo URL:
+
+- `public/images/team/luis.jpg` — Luis Montes, Founder
+- `public/images/team/nicolas.jpg` — Nicolas Montes, Lead Removal Expert
+- `public/images/team/santi.jpg` — Santi Montes, Lead Little Brother
+- `public/images/team/kalyn.jpg` — Kalyn Schreter, Administrative Scheduler
+
+## Admin workflow
+
+1. Open `/admin`.
+2. Use the KPI strip for collected revenue, unpaid balance, open quotes, scheduled jobs, and win rate.
+3. Search or filter quotes and sales, or click **+ New Quote / Sale** to log a phone, text, or walk-in job.
+4. Select a record to edit customer details, amounts, status, payment, schedule, and crew.
+5. Use **Mark Quoted**, **Schedule Job**, **Mark Paid**, or **Print / PDF Invoice**.
+6. Export bookkeeping data with **Export CSV**.
+7. Open **Site Settings** or **Team Roster** from the top bar without leaving `/admin`.
+
+If the quotes table is empty on first launch, the command center adds four clearly labeled sample jobs so the revenue and schedule views are not blank. Delete those sample records before using the dashboard for real books.

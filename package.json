@@ -1,38 +1,28 @@
 {
-  "name": "rose-networks-site",
+  "name": "rose-networks",
   "version": "1.0.0",
-  "description": "Rose Networks website and private admin editor",
-  "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/check.mjs",
-    "start": "node server/index.mjs",
-    "check:admin": "node scripts/check-admin.mjs"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/serverlinkrr-design/rose-networks-site.git"
-  },
-  "keywords": [],
-  "author": "",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/serverlinkrr-design/rose-networks-site/issues"
-  },
-  "homepage": "https://github.com/serverlinkrr-design/rose-networks-site#readme",
-  "devDependencies": {
-    "jsqr": "^1.4.0",
-    "pngjs": "^7.0.0",
-    "qrcode": "^1.5.4"
-  },
   "private": true,
-  "dependencies": {
-    "cheerio": "^1.2.0",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "multer": "^2.5.0",
-    "sharp": "^0.35.6"
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port ${PORT:-3000}",
+    "typecheck": "tsc --noEmit"
   },
-  "engines": {
-    "node": ">=24"
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "next": "^15.5.31",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
   }
 }

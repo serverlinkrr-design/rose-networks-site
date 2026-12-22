@@ -1,7 +1,21 @@
-node_modules/
-.DS_Store
+node_modules
+.next
+out
+data/*.sqlite
+data/*.sqlite-*
+data/uploads/*
+!data/uploads/.gitkeep
 .env
+.env.local
+.env.*.local
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Keep all environment secrets and SQLite files out of version control.
 .env.*
 !.env.example
-data/
-work/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
